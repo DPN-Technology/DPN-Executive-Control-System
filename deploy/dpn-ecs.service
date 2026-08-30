@@ -1,0 +1,22 @@
+[Unit]
+Description=DPN Executive Control System Enterprise v15
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/dpn-ecs
+Environment=HOST=0.0.0.0
+Environment=PORT=8080
+Environment=DPN_DATA_DIR=/opt/dpn-ecs/data
+Environment=DPN_DB=/opt/dpn-ecs/data/dpn_control.db
+Environment=DPN_BACKUP_DIR=/opt/dpn-ecs/data/backups
+Environment=DPN_AGENT_API_KEY=CHANGE-THIS-AGENT-KEY
+ExecStart=/usr/bin/python3 /opt/dpn-ecs/server.py
+Restart=always
+RestartSec=5
+User=dpnecs
+Group=dpnecs
+
+[Install]
+WantedBy=multi-user.target

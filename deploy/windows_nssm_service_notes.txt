@@ -1,0 +1,26 @@
+Windows 24/7 service setup using NSSM:
+
+1. Download NSSM from the official NSSM site and place nssm.exe somewhere trusted.
+2. Extract DPN ECS to C:\DPN-ECS
+3. Open Administrator Command Prompt:
+
+   nssm install DPN-ECS
+
+4. In NSSM:
+   Path: C:\Windows\py.exe
+   Arguments: C:\DPN-ECS\server.py
+   Startup directory: C:\DPN-ECS
+
+5. Environment tab, add:
+   HOST=0.0.0.0
+   PORT=8080
+   DPN_DATA_DIR=C:\DPN-ECS\data
+   DPN_DB=C:\DPN-ECS\data\dpn_control.db
+   DPN_BACKUP_DIR=C:\DPN-ECS\data\backups
+   DPN_AGENT_API_KEY=CHANGE-THIS-AGENT-KEY
+
+6. Start service:
+   nssm start DPN-ECS
+
+Health check:
+   http://localhost:8080/api/health
