@@ -54,8 +54,6 @@ def validate_security_env():
     if _is_weak(agent, 24):
         errors.append('DPN_AGENT_API_KEY must be explicitly set to a strong value of at least 24 characters.')
 
-    # server.py currently loads .env after reading some module globals. Refuse ambiguous
-    # configurations so supported launchers cannot silently use a different secret.
     for key in ('DPN_CEO_BOOT_CODE', 'DPN_AGENT_API_KEY'):
         process_value = os.environ.get(key)
         file_value = local.get(key)
@@ -66,7 +64,6 @@ def validate_security_env():
         raise SystemExit('DPN ECS secure startup blocked:\n- ' + '\n- '.join(errors) +
                          '\nCopy .env.example to .env and replace every CHANGE-THIS value before starting ECS.')
 
-    # Normalize the validated values into this process before server.py evaluates globals.
     os.environ['DPN_CEO_BOOT_CODE'] = boot
     os.environ['DPN_AGENT_API_KEY'] = agent
     return True
@@ -74,7 +71,7 @@ def validate_security_env():
 
 def main():
     validate_security_env()
-    runpy.run_path(str(ROOT / 'server.py'), run_name='__main__')
+    runpy.run_path(str(ROOT / 'server_secure.py'), run_name='__main__')
 
 
 if __name__ == '__main__':
