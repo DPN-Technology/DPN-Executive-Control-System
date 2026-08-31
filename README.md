@@ -1,9 +1,22 @@
-# DPN Executive Control System
+<p align="center"><img src="frontend/assets/dpn-technology-logo.png" alt="DPN Executive Control System" width="220"></p>
+<h1 align="center">DPN Executive Control System</h1>
 
-**Current repository release:** v18.42  
-**Publisher:** DPN Technology  
-**Role:** Executive command, SOC/NOC, infrastructure, physical-security, document, communications, and emergency-control platform
+<p align="center"><strong>Developed by DPN Technology</strong></p>
 
+<p align="center">
+  <img alt="Version" src="https://img.shields.io/badge/Version-v18.42-7c3aed?style=for-the-badge">
+  <img alt="Status" src="https://img.shields.io/badge/Status-Active%20Development-16a34a?style=for-the-badge">
+  <img alt="Repository" src="https://img.shields.io/badge/Repository-Private-111827?style=for-the-badge">
+  <img alt="Publisher" src="https://img.shields.io/badge/Publisher-DPN%20Technology-6d28d9?style=for-the-badge">
+</p>
+
+> **Release:** v18.42  
+> **Technology:** Python · Web UI · Monitoring Agents · Encrypted Operations
+
+### Quick navigation
+[Overview](#overview) · [Features](#major-capabilities) · [Architecture](#system-architecture) · [Installation](#installation--startup) · [Security](#security) · [Roadmap](ROADMAP.md) · [Documentation](#documentation)
+
+## Overview
 DPN Executive Control System (DPN ECS) is a centralized operations and security command platform for managing DPN Technology infrastructure from one interface. It combines server and endpoint monitoring, remote agent control, RFID/door operations, CCTV visibility, alerting, audit records, company email, encrypted document management, inventory, integrations, and executive emergency controls.
 
 The platform is designed to operate as an **Overall Control Server** on a dedicated management system or management network so critical infrastructure can still be monitored and controlled when production systems are degraded.
@@ -297,7 +310,24 @@ Review:
 
 The Overall Control Server should not depend on the same production systems it is expected to control during an incident.
 
-## Run
+## System Architecture
+
+```mermaid
+flowchart LR
+  ECS[DPN ECS Overall Control Server] --> AGENTS[Server / Endpoint Agents]
+  ECS --> RFID[RFID + Door Controllers]
+  ECS --> CCTV[CCTV / NVR Visibility]
+  ECS --> DOCS[Encrypted Company Documents]
+  ECS --> MAIL[Company Email]
+  ECS --> AUDIT[Audit + Alerts]
+  WATCH[DPN WatchTower] <--> ECS
+  AGENTS --> INFRA[Servers / PCs / Network Devices]
+  ECS --> INTEGRATIONS[Webhooks + Integrations]
+```
+
+The diagram is a high-level map of the current repository architecture. Detailed implementation notes remain in the source and project documentation.
+
+## Installation & Startup
 
 ### Windows
 ```bat
@@ -352,3 +382,35 @@ db_restore.py   Restore tooling
 
 ## Current Status
 DPN ECS v18.42 is an actively developed private command-and-control platform. The repository preserves earlier compatibility/fix modules because they are part of the current upgrade and recovery history; they should not automatically be treated as dead code without regression testing.
+
+
+## Project Status
+
+| Item | Current State |
+| --- | --- |
+| Release | **v18.42** |
+| Development | **Active** |
+| Repository visibility | **Private** |
+| Publisher | **DPN Technology** |
+| Primary stack | Python · Web UI · Monitoring Agents · Encrypted Operations |
+| Roadmap | [View ROADMAP.md](ROADMAP.md) |
+
+## Documentation
+
+- [`README_V18_42_LIVE_MONITORING_AGENTS_FIX.txt`](README_V18_42_LIVE_MONITORING_AGENTS_FIX.txt)
+- [`README_V18_ADVANCED_ENCRYPTION.md`](README_V18_ADVANCED_ENCRYPTION.md)
+- [`README_V15_DEPLOYMENT.md`](README_V15_DEPLOYMENT.md)
+- [`README_V17_COMPANY_DOCUMENTS.md`](README_V17_COMPANY_DOCUMENTS.md)
+- [`AGENT_SETUP/README_AGENT_MONITOR_SETUP.txt`](AGENT_SETUP/README_AGENT_MONITOR_SETUP.txt)
+
+## Development Standards
+
+- Keep live credentials, keys, databases, backups, and private operational data out of Git.
+- Update version metadata and documentation together.
+- Add or update regression tests when fixing production defects.
+- Preserve compatibility code until replacement behavior is verified.
+- Document demo/reconstruction behavior separately from production/historical claims.
+
+---
+
+<p align="center"><strong>DPN Technology</strong><br>Developing connected systems, software, operations platforms, and simulation technology.</p>
