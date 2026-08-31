@@ -4,6 +4,7 @@ Use this index as the starting point for ECS engineering, operations, security, 
 
 ## Core documentation
 
+- [Project Showcase](../SHOWCASE.md) — concise product presentation and repository guide.
 - [Project README](../README.md) — product overview, capabilities, installation, and current status.
 - [Architecture](ARCHITECTURE.md) — system boundaries, major components, reliability principles, and change checklist.
 - [Security Policy](../SECURITY.md) — supported versions, vulnerability reporting, and protected-data guidance.
