@@ -37,7 +37,10 @@ jobs:
           python -m pip install -r backend/requirements.txt
 
       - name: Compile ECS Python code
-        run: python -m compileall -q backend agents server.py db_backup.py db_restore.py clear_agent_resource_warnings.py clear_duplicate_active_alerts.py generate_master_key.py rotate_master_key_v18.py
+        run: python -m compileall -q backend agents tests server.py secure_start.py db_backup.py db_restore.py clear_agent_resource_warnings.py clear_duplicate_active_alerts.py generate_master_key.py rotate_master_key_v18.py
+
+      - name: Run ECS security regression tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Smoke test psutil monitoring compatibility
         shell: bash
