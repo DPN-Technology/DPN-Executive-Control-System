@@ -2,7 +2,9 @@ name: Apply ECS Entrypoint Hardening
 
 on:
   push:
-    branches: ["main"]
+    branches:
+      - "main"
+      - "security/ecs-hardening-cycle-2"
     paths:
       - ".github/workflows/apply-ecs-entrypoint-hardening.yml"
       - ".github/scripts/harden_ecs_entrypoints.py"
@@ -29,7 +31,11 @@ jobs:
           python -m unittest tests.test_entrypoint_security -v
           grep -Fq "DPN_COO_BOOT_CODE" server.py
           ! grep -Fq "hash_pw('changeme')" server.py
-      - name: Commit ECS entrypoint hardening
+          ! grep -Fq "DPN-AGENT-CHANGE-ME" server.py
+          ! grep -Fq "DPN_CEO_BOOT_CODE', 'admin" server.py
+          ! grep -Fq "allow_origins=['*']" backend/main.py
+          ! grep -Fq "hashlib.sha256" backend/main.py
+      - name: Commit ECS hardening
         shell: bash
         run: |
           git config user.name "DPN Security Automation"
@@ -39,6 +45,6 @@ jobs:
             echo "No entrypoint changes required."
             exit 0
           fi
-          git commit -m "Require explicit ECS COO bootstrap secret"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          git commit -m "Remove ECS weak bootstrap and legacy backend code"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
