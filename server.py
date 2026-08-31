@@ -14,7 +14,7 @@ SECURITY_DIR=os.environ.get('DPN_SECURITY_DIR', os.path.join(DATA_DIR, 'security
 os.makedirs(SECURITY_DIR, exist_ok=True)
 MASTER_KEY_FILE=os.path.join(SECURITY_DIR, 'master.key')
 DB_TIMEOUT = float(os.environ.get('DPN_DB_TIMEOUT', '30'))
-CEO_BOOT_CODE = os.environ.get('DPN_CEO_BOOT_CODE', 'admin')
+CEO_BOOT_CODE = os.environ['DPN_CEO_BOOT_CODE']
 CLEARANCE_RANK={'Green':1,'Yellow':2,'Red':3,'Purple':4}
 
 # ---- DPN v18.8 ENV FORCE LOADER ----
@@ -37,7 +37,7 @@ def _load_local_env():
 _load_local_env()
 # ---- END DPN v18.8 ENV FORCE LOADER ----
 
-AGENT_API_KEY=os.environ.get('DPN_AGENT_API_KEY','DPN-AGENT-CHANGE-ME')
+AGENT_API_KEY=os.environ['DPN_AGENT_API_KEY']
 TABLES={'users','servers','doors','rfid_cards','inventory','emails','email_attachments','alerts','audit_logs','agent_hosts','integrations','webhook_events','door_events','agent_commands','rfid_access','webhook_rules','cctv_cameras','cctv_events','settings','section_clears','company_documents','company_document_folders','watchtower_nodes'}
 
 # v18.11 server-side micro-cache for heavy dashboard summary calls.
@@ -2025,7 +2025,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not can_access(u,'inventory','add'): raise PermissionError('Inventory add permission required')
                 i=execq('INSERT INTO inventory(asset_tag,name,category,serial,assigned_to,location,status,notes,clearance_required,quantity,purchase_date,warranty_date,vendor,section,asset_type,condition_state,criticality,cost,reorder_level,last_audit) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(data.get('asset_tag',''),data.get('name',''),data.get('category','General'),data.get('serial',''),data.get('assigned_to',''),data.get('location',''),data.get('status','Operational'),data.get('notes',''),data.get('clearance_required','Yellow'),int(data.get('quantity',1) or 1),data.get('purchase_date',''),data.get('warranty_date',''),data.get('vendor',''),data.get('section','General'),data.get('asset_type','Equipment'),data.get('condition_state','Good'),data.get('criticality','Standard'),data.get('cost',''),int(data.get('reorder_level',0) or 0),data.get('last_audit',''))); audit(u['email'],'ADD_INVENTORY',data.get('asset_tag',''), entity_type='INVENTORY', entity_id=data.get('asset_tag','')); return self.send_json({'id':i})
             if table=='rfid_cards': u=self.user(True); i=execq('INSERT INTO rfid_cards(card_uid,assigned_user_id,clearance,status,issued) VALUES(?,?,?,?,?)',(data.get('card_uid',''),int(data.get('assigned_user_id',0) or 0),data.get('clearance','Green'),data.get('status','Active'),now())); audit(u['email'],'ISSUE_RFID',data.get('card_uid','')); return self.send_json({'id':i})
-            if table=='users': u=self.user(True); i=execq('INSERT INTO users(name,role,clearance,email,extension,rfid,password_hash,status,is_ceo,permissions_json) VALUES(?,?,?,?,?,?,?,?,?,?)',(data.get('name',''),data.get('role',''),data.get('clearance','Green'),data.get('email',''),data.get('extension',''),data.get('rfid',''),hash_pw(data.get('password','changeme')),data.get('status','Active'),int(data.get('is_ceo',0) or 0),data.get('permissions_json','{}'))); audit(u['email'],'ADD_USER',data.get('email','')); return self.send_json({'id':i})
+            if table=='users': u=self.user(True); i=execq('INSERT INTO users(name,role,clearance,email,extension,rfid,password_hash,status,is_ceo,permissions_json) VALUES(?,?,?,?,?,?,?,?,?,?)',(data.get('name',''),data.get('role',''),data.get('clearance','Green'),data.get('email',''),data.get('extension',''),data.get('rfid',''),hash_pw(data['password']),data.get('status','Active'),int(data.get('is_ceo',0) or 0),data.get('permissions_json','{}'))); audit(u['email'],'ADD_USER',data.get('email','')); return self.send_json({'id':i})
             if table=='cctv_cameras':
                 u=self.user(True)
                 i=execq('INSERT INTO cctv_cameras(name,location,stream_url,nvr_channel,status,recording,motion_status,clearance_required,notes,last_event,controller_type,protocol,vendor,base_url,api_key,heartbeat_key,recording_path,ptz_supported,download_enabled) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(data.get('name',''),data.get('location',''),data.get('stream_url',''),data.get('nvr_channel',''),data.get('status','Offline'),data.get('recording','Disabled'),data.get('motion_status','Unknown'),data.get('clearance_required','Red'),data.get('notes',''),now()+' Camera added; waiting for heartbeat',data.get('controller_type','Generic NVR / IP Camera'),data.get('protocol','generic_http_rtsp'),data.get('vendor',''),data.get('base_url',''),data.get('api_key',''),data.get('heartbeat_key',''),data.get('recording_path',''),int(data.get('ptz_supported',0) or 0),int(data.get('download_enabled',1) or 0)))
