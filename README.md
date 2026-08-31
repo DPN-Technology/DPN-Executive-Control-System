@@ -9,13 +9,28 @@
   <img alt="Repository" src="https://img.shields.io/badge/Repository-Private-111827?style=for-the-badge">
   <img alt="Publisher" src="https://img.shields.io/badge/Publisher-DPN%20Technology-6d28d9?style=for-the-badge">
     <a href="https://github.com/directordiesel/DPN-Executive-Control-System/actions/workflows/ci.yml"><img alt="CI Passing" src="https://img.shields.io/badge/CI-PASSING-16a34a?style=for-the-badge"></a>
+  <a href="https://github.com/directordiesel/DPN-Executive-Control-System/releases/tag/v18.42"><img alt="Latest Release v18.42" src="https://img.shields.io/badge/Latest%20Release-v18.42-2563eb?style=for-the-badge"></a>
 </p>
 
 > **Release:** v18.42  
 > **Technology:** Python · Web UI · Monitoring Agents · Encrypted Operations
 
 ### Quick navigation
-[Overview](#overview) · [Features](#major-capabilities) · [Architecture](#system-architecture) · [Installation](#installation--startup) · [Security](#security) · [Roadmap](ROADMAP.md) · [Documentation](#documentation)
+[Overview](#overview) · [Features](#major-capabilities) · [Architecture](#system-architecture) · [Installation](#installation--startup) · [Security](#security) · [Roadmap](ROADMAP.md) · [Release](#download-current-release) · [Documentation](#documentation)
+
+## Download Current Release
+
+The current verified release is **v18.42**.
+
+| Release Resource | Link |
+| --- | --- |
+| GitHub Release | [DPN Executive Control System v18.42](https://github.com/directordiesel/DPN-Executive-Control-System/releases/tag/v18.42) |
+| Source archive | [`DPN-ECS-v18.42-source.zip`](https://github.com/directordiesel/DPN-Executive-Control-System/releases/download/v18.42/DPN-ECS-v18.42-source.zip) |
+| SHA-256 checksums | [`SHA256SUMS.txt`](https://github.com/directordiesel/DPN-Executive-Control-System/releases/download/v18.42/SHA256SUMS.txt) |
+| Release manifest | [`RELEASE_MANIFEST.txt`](https://github.com/directordiesel/DPN-Executive-Control-System/releases/download/v18.42/RELEASE_MANIFEST.txt) |
+| Stable release branch | [`release/v18.42`](https://github.com/directordiesel/DPN-Executive-Control-System/tree/release/v18.42) |
+
+> Release artifacts are generated from the verified release commit by the repository's controlled GitHub Actions release pipeline.
 
 ## Overview
 DPN Executive Control System (DPN ECS) is a centralized operations and security command platform for managing DPN Technology infrastructure from one interface. It combines server and endpoint monitoring, remote agent control, RFID/door operations, CCTV visibility, alerting, audit records, company email, encrypted document management, inventory, integrations, and executive emergency controls.
