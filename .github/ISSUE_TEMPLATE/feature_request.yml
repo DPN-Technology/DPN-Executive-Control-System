@@ -1,0 +1,28 @@
+name: Feature request
+description: Propose an ECS capability or operational improvement.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Operational need
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security / permission impact
+  - type: textarea
+    id: agents
+    attributes:
+      label: Agent / infrastructure impact
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
