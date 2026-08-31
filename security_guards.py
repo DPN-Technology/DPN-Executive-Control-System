@@ -16,10 +16,10 @@ def email_access_allowed(user, message):
 
 
 def path_within_root(root, candidate):
-    """Return True only when candidate resolves to root or a descendant of root."""
-    root_abs = os.path.abspath(root)
-    candidate_abs = os.path.abspath(candidate)
+    """Return True only when the resolved candidate is root or a descendant of root."""
     try:
-        return os.path.commonpath([root_abs, candidate_abs]) == root_abs
-    except (ValueError, OSError):
+        root_real = os.path.realpath(os.fspath(root))
+        candidate_real = os.path.realpath(os.fspath(candidate))
+        return os.path.commonpath([root_real, candidate_real]) == root_real
+    except (TypeError, ValueError, OSError):
         return False
