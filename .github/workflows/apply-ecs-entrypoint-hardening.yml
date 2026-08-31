@@ -5,6 +5,7 @@ on:
     branches: ["main"]
     paths:
       - ".github/workflows/apply-ecs-entrypoint-hardening.yml"
+      - ".github/scripts/harden_ecs_entrypoints.py"
   workflow_dispatch:
 
 permissions:
@@ -20,12 +21,14 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: "3.11"
-      - name: Apply ECS entrypoint hardening
+      - name: Apply ECS entrypoint and bootstrap hardening
         run: python .github/scripts/harden_ecs_entrypoints.py
       - name: Validate hardened entrypoints
         run: |
           python -m compileall -q server.py server_secure.py secure_start.py security_guards.py backend tests
           python -m unittest tests.test_entrypoint_security -v
+          grep -Fq "DPN_COO_BOOT_CODE" server.py
+          ! grep -Fq "hash_pw('changeme')" server.py
       - name: Commit ECS entrypoint hardening
         shell: bash
         run: |
@@ -36,6 +39,6 @@ jobs:
             echo "No entrypoint changes required."
             exit 0
           fi
-          git commit -m "Retire insecure ECS entrypoints"
+          git commit -m "Require explicit ECS COO bootstrap secret"
           git pull --rebase origin main
           git push origin HEAD:main
