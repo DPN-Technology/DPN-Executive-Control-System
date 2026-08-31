@@ -1,3 +1,4 @@
+import json
 import os
 import socket
 from urllib.parse import urlparse
@@ -5,17 +6,84 @@ from urllib.parse import urlparse
 import server as legacy
 from security_guards import email_access_allowed, path_within_root
 
+MAX_JSON_BYTES = 2 * 1024 * 1024
+
 
 class SecureHandler(legacy.Handler):
     """Security boundary layered over the current ECS handler without duplicating server.py."""
 
+    server_version = 'DPN-ECS'
+    sys_version = ''
+
+    def end_headers(self):
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('X-Frame-Options', 'DENY')
+        self.send_header('Referrer-Policy', 'no-referrer')
+        self.send_header('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+        self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
+        allowed_origin = os.environ.get('DPN_ALLOWED_ORIGIN', '').strip()
+        request_origin = self.headers.get('Origin', '').strip()
+        if allowed_origin and request_origin == allowed_origin:
+            self.send_header('Access-Control-Allow-Origin', allowed_origin)
+            self.send_header('Vary', 'Origin')
+        super().end_headers()
+
+    def send_json(self, data, code=200):
+        body = json.dumps(data).encode('utf-8')
+        self.send_response(code)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-DPN-Agent-Key')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def read_json(self):
+        try:
+            length = int(self.headers.get('Content-Length', '0') or 0)
+        except ValueError:
+            raise ValueError('Invalid Content-Length')
+        if length < 0 or length > MAX_JSON_BYTES:
+            raise ValueError('Request body too large')
+        raw = self.rfile.read(length) if length else b'{}'
+        try:
+            payload = json.loads(raw.decode('utf-8') or '{}')
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise ValueError('Invalid JSON body')
+        if not isinstance(payload, dict):
+            raise ValueError('JSON request body must be an object')
+        return payload
+
+    def _dispatch(self, method):
+        try:
+            return method()
+        except PermissionError as exc:
+            return self.send_json({'error': str(exc)}, 403)
+        except ValueError as exc:
+            code = 413 if str(exc) == 'Request body too large' else 400
+            return self.send_json({'error': str(exc)}, code)
+        except Exception as exc:
+            print('[DPN][SECURE] request failure:', type(exc).__name__)
+            return self.send_json({'error': 'Internal server error'}, 500)
+
+    def do_GET(self):
+        return self._dispatch(self.route_get)
+
+    def do_POST(self):
+        return self._dispatch(self.route_post)
+
+    def do_DELETE(self):
+        return self._dispatch(self.route_delete)
+
     def route_get(self):
         path = urlparse(self.path).path
 
-        if path.startswith('/api/health'):
+        if path == '/api/health':
             return self.send_json({
                 'ok': True,
-                'version': '18.0',
+                'version': '18.42',
                 'time': legacy.now(),
                 'encryption': 'v18 enabled',
             })
@@ -63,10 +131,16 @@ class SecureHandler(legacy.Handler):
         return super().route_post()
 
     def serve_file(self, path):
-        path = os.path.abspath(path)
-        if not path_within_root(legacy.FRONTEND, path) or not os.path.isfile(path):
+        resolved = os.path.realpath(path)
+        if not path_within_root(legacy.FRONTEND, resolved) or not os.path.isfile(resolved):
             return self.send_json({'error': 'File not found'}, 404)
-        return super().serve_file(path)
+        return super().serve_file(resolved)
+
+
+class SecureThreadingHTTPServer(legacy.ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 64
+    allow_reuse_address = True
 
 
 def main():
@@ -84,7 +158,9 @@ def main():
         print(f'Open from another computer on LAN: http://{lan_ip}:{port}')
     except Exception:
         pass
-    legacy.ThreadingHTTPServer((host, port), SecureHandler).serve_forever()
+    server = SecureThreadingHTTPServer((host, port), SecureHandler)
+    server.timeout = 30
+    server.serve_forever()
 
 
 if __name__ == '__main__':
