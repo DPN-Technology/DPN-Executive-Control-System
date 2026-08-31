@@ -1,4 +1,4 @@
 # No required external Python packages for the core app.
 # Python 3.10+ recommended. Uses built-in sqlite3 + http.server.
 
-psutil>=5.9.0
+psutil>=7.2.2
