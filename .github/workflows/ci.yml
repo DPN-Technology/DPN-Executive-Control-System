@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Reject tracked runtime secrets and data
+        shell: bash
+        run: |
+          sensitive="$(git ls-files | grep -Ei '(^|/)\.env$|(^|/)(vault|master)[^/]*\.key$|(^|/)FIRST_RUN_LOGIN\.txt$|(^|/)data/.*\.(sqlite|sqlite3|db|enc)$|(^|/)backups/' || true)"
+          if [ -n "$sensitive" ]; then
+            echo "Sensitive/runtime files must not be tracked:"
+            echo "$sensitive"
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Compile ECS Python code
+        run: python -m compileall -q backend agents server.py db_backup.py db_restore.py clear_agent_resource_warnings.py clear_duplicate_active_alerts.py generate_master_key.py rotate_master_key_v18.py
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Validate frontend JavaScript syntax
+        shell: bash
+        run: find frontend -maxdepth 1 -type f -name "*.js" -print0 | xargs -0 -n1 node --check
