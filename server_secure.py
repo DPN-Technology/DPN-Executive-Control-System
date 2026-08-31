@@ -3,6 +3,14 @@ import os
 import socket
 from urllib.parse import urlparse
 
+import secure_start
+
+# Validate the authoritative security environment before importing server.py.
+# This closes the direct-start bypass where `python server_secure.py` could
+# otherwise import repository-known fallback bootstrap/API-key values before
+# secure_start.py had a chance to reject them.
+secure_start.validate_security_env()
+
 import server as legacy
 from security_guards import email_access_allowed, path_within_root
 
@@ -144,6 +152,8 @@ class SecureThreadingHTTPServer(legacy.ThreadingHTTPServer):
 
 
 def main():
+    # Re-validate at process start so future refactors cannot bypass the gate.
+    secure_start.validate_security_env()
     legacy.init_db()
     changed = legacy.encrypt_existing_sensitive_data()
     if changed:
