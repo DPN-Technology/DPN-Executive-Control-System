@@ -8,7 +8,7 @@ ENV_FILE = ROOT / '.env'
 KNOWN_WEAK = {
     'admin', 'changeme', 'change-me', 'password', 'password123',
     'dpn-agent-change-me', 'change-this-agent-key',
-    'change-this-first-boot-password'
+    'change-this-first-boot-password', 'change-this-coo-first-boot-password'
 }
 
 
@@ -29,10 +29,12 @@ def _read_dotenv(path=ENV_FILE):
 
 
 def _effective_security_env():
-    """Mirror server.py behavior: local .env values override process values."""
+    """Build one authoritative security environment before importing the ECS runtime."""
     local = _read_dotenv()
     effective = dict(os.environ)
-    effective.update(local)
+    for key, value in local.items():
+        if key not in effective:
+            effective[key] = value
     return effective, local
 
 
@@ -46,15 +48,18 @@ def _is_weak(value, minimum):
 def validate_security_env():
     effective, local = _effective_security_env()
     boot = effective.get('DPN_CEO_BOOT_CODE', '')
+    coo_boot = effective.get('DPN_COO_BOOT_CODE', '')
     agent = effective.get('DPN_AGENT_API_KEY', '')
     errors = []
 
     if _is_weak(boot, 12):
         errors.append('DPN_CEO_BOOT_CODE must be explicitly set to a strong value of at least 12 characters.')
+    if _is_weak(coo_boot, 12):
+        errors.append('DPN_COO_BOOT_CODE must be explicitly set to a strong value of at least 12 characters.')
     if _is_weak(agent, 24):
         errors.append('DPN_AGENT_API_KEY must be explicitly set to a strong value of at least 24 characters.')
 
-    for key in ('DPN_CEO_BOOT_CODE', 'DPN_AGENT_API_KEY'):
+    for key in ('DPN_CEO_BOOT_CODE', 'DPN_COO_BOOT_CODE', 'DPN_AGENT_API_KEY'):
         process_value = os.environ.get(key)
         file_value = local.get(key)
         if process_value and file_value and process_value != file_value:
@@ -65,6 +70,7 @@ def validate_security_env():
                          '\nCopy .env.example to .env and replace every CHANGE-THIS value before starting ECS.')
 
     os.environ['DPN_CEO_BOOT_CODE'] = boot
+    os.environ['DPN_COO_BOOT_CODE'] = coo_boot
     os.environ['DPN_AGENT_API_KEY'] = agent
     return True
 
