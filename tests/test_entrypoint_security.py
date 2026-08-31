@@ -27,6 +27,21 @@ class EntrypointSecurityTests(unittest.TestCase):
         self.assertNotIn("effective.get('DPN_CEO_BOOT_CODE', 'admin')", source)
         self.assertNotIn("effective.get('DPN_AGENT_API_KEY', 'DPN-AGENT-CHANGE-ME')", source)
 
+    def test_server_secure_validates_before_importing_legacy_runtime(self):
+        source = (ROOT / 'server_secure.py').read_text(encoding='utf-8')
+        validate_pos = source.find('secure_start.validate_security_env()')
+        legacy_import_pos = source.find('import server as legacy')
+        self.assertGreaterEqual(validate_pos, 0)
+        self.assertGreaterEqual(legacy_import_pos, 0)
+        self.assertLess(validate_pos, legacy_import_pos)
+
+    def test_server_secure_revalidates_in_main(self):
+        source = (ROOT / 'server_secure.py').read_text(encoding='utf-8')
+        main_pos = source.find('def main():')
+        self.assertGreaterEqual(main_pos, 0)
+        main_source = source[main_pos:]
+        self.assertIn('secure_start.validate_security_env()', main_source)
+
 
 if __name__ == '__main__':
     unittest.main()
