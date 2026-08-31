@@ -1,0 +1,41 @@
+name: Apply ECS Entrypoint Hardening
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/apply-ecs-entrypoint-hardening.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  harden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+      - name: Apply ECS entrypoint hardening
+        run: python .github/scripts/harden_ecs_entrypoints.py
+      - name: Validate hardened entrypoints
+        run: |
+          python -m compileall -q server.py server_secure.py secure_start.py security_guards.py backend tests
+          python -m unittest tests.test_entrypoint_security -v
+      - name: Commit ECS entrypoint hardening
+        shell: bash
+        run: |
+          git config user.name "DPN Security Automation"
+          git config user.email "112266230+directordiesel@users.noreply.github.com"
+          git add server.py backend/main.py
+          if git diff --cached --quiet; then
+            echo "No entrypoint changes required."
+            exit 0
+          fi
+          git commit -m "Retire insecure ECS entrypoints"
+          git pull --rebase origin main
+          git push origin HEAD:main
