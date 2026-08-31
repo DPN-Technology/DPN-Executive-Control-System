@@ -7,6 +7,10 @@ from typing import Optional, List, Dict, Any
 import sqlite3, os, time, socket, smtplib, json, hashlib, secrets, subprocess
 from email.message import EmailMessage
 
+DPN_LEGACY_BACKEND_RETIRED = True
+if DPN_LEGACY_BACKEND_RETIRED:
+    raise RuntimeError('Legacy FastAPI backend is retired for security. Use secure_start.py / server_secure.py as the canonical ECS runtime.')
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT_DIR = os.path.dirname(BASE_DIR)
 DB_PATH = os.environ.get('DPN_DB', os.path.join(BASE_DIR, 'dpn_control.db'))

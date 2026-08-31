@@ -2049,22 +2049,5 @@ class Handler(BaseHTTPRequestHandler):
         if not path.startswith(os.path.abspath(FRONTEND)) or not os.path.exists(path): return self.send_json({'error':'File not found'},404)
         ctype=mimetypes.guess_type(path)[0] or 'application/octet-stream'; data=open(path,'rb').read(); self.send_response(200); self.send_header('Content-Type',ctype); self.send_header('Cache-Control','no-store, no-cache, must-revalidate' if os.path.splitext(os.path.basename(path))[1].lower() in ('.js','.css','.html') else 'public, max-age=86400'); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data)
 
-if __name__=='__main__':
-    init_db()
-    changed=encrypt_existing_sensitive_data()
-    if changed:
-        print(f'V18 encryption migration secured {changed} field values')
-    host=os.environ.get('HOST','0.0.0.0')
-    port=int(os.environ.get('PORT','8080'))
-    print('DPN ECS Enterprise v18.41 Door/Webhook Event Feeds')
-    print(f'Server bind address: {host}:{port}')
-    print(f'Open on this machine: http://localhost:{port}')
-    try:
-        lan_ip = socket.gethostbyname(socket.gethostname())
-        print(f'Open from another computer on LAN: http://{lan_ip}:{port}')
-    except Exception:
-        print('LAN URL: check ipconfig, then open http://YOUR-IP:%s' % port)
-    print('Note: 0.0.0.0 means listen on all interfaces; do not type 0.0.0.0 in the browser.')
-    print(f'SQL database: {DB_PATH}')
-    print(f'Data directory: {DATA_DIR}')
-    ThreadingHTTPServer((host,port),Handler).serve_forever()
+if __name__ == '__main__':
+    raise SystemExit('Direct server.py startup is disabled for security. Start ECS with secure_start.py, run.bat, run.sh, or the documented container entrypoint.')
