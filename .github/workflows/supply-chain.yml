@@ -12,7 +12,7 @@ on:
 
 permissions:
   actions: read
-  contents: write
+  contents: read
 
 concurrency:
   group: supply-chain-${{ github.repository }}
@@ -20,6 +20,9 @@ concurrency:
 
 jobs:
   inventory:
+    permissions:
+      actions: read
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - name: Resolve release tag
@@ -34,13 +37,14 @@ jobs:
           else
             tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
           fi
-          test -n "$tag"
+          [[ "$tag" =~ ^v[0-9]+([.][0-9]+){0,2}([-.][A-Za-z0-9.-]+)?$ ]] || { echo "::error::Invalid release tag"; exit 1; }
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "DPN_VERSION=$tag" >> "$GITHUB_ENV"
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Preserve DPN inventory generator
         run: cp .github/scripts/generate_supply_chain.py /tmp/dpn_generate_supply_chain.py
@@ -55,8 +59,8 @@ jobs:
       - name: Generate DPN source hashes and dependency inventory
         run: python /tmp/dpn_generate_supply_chain.py
 
-      - name: Generate SPDX SBOM and submit dependency snapshot
-        uses: anchore/sbom-action@v0.24.2
+      - name: Generate SPDX SBOM
+        uses: anchore/sbom-action@3ad7283483fc7af8ff2b4ea19663c2d5ca935e26
         with:
           path: .
           format: spdx-json
@@ -67,7 +71,7 @@ jobs:
           syft-version: v1.51.0
 
       - name: Generate CycloneDX SBOM
-        uses: anchore/sbom-action@v0.24.2
+        uses: anchore/sbom-action@3ad7283483fc7af8ff2b4ea19663c2d5ca935e26
         with:
           path: .
           format: cyclonedx-json
@@ -81,16 +85,9 @@ jobs:
         shell: bash
         run: |
           sha256sum SBOM.spdx.json SBOM.cyclonedx.json > SBOM_SHA256SUMS.txt
-          {
-            echo "Repository: $GITHUB_REPOSITORY"
-            echo "Release tag: ${{ steps.release.outputs.tag }}"
-            echo "Release commit: $(git rev-parse HEAD)"
-            echo "Syft: v1.51.0"
-            echo "Generated UTC: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
-          } > SBOM_MANIFEST.txt
+          printf 'Repository: %s\nRelease tag: %s\nRelease commit: %s\nSyft: v1.51.0\nGenerated UTC: %s\n' "$GITHUB_REPOSITORY" "${{ steps.release.outputs.tag }}" "$(git rev-parse HEAD)" "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" > SBOM_MANIFEST.txt
 
       - name: Verify target release exists
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
@@ -102,29 +99,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
-          assets=(
-            SBOM.spdx.json
-            SBOM.cyclonedx.json
-            SBOM_SHA256SUMS.txt
-            SBOM_MANIFEST.txt
-            SOURCE_SHA256SUMS.txt
-            DEPENDENCY_INVENTORY.txt
-          )
-          for asset in "${assets[@]}"; do
-            gh release delete-asset "$RELEASE_TAG" "$asset" -y >/dev/null 2>&1 || true
-          done
+          assets=(SBOM.spdx.json SBOM.cyclonedx.json SBOM_SHA256SUMS.txt SBOM_MANIFEST.txt SOURCE_SHA256SUMS.txt DEPENDENCY_INVENTORY.txt)
+          for asset in "${assets[@]}"; do gh release delete-asset "$RELEASE_TAG" "$asset" -y >/dev/null 2>&1 || true; done
           gh release upload "$RELEASE_TAG" "${assets[@]}"
-
-      - name: Supply-chain summary
-        shell: bash
-        run: |
-          {
-            echo "## DPN release supply-chain inventory"
-            echo ""
-            echo "- Release: `${{ steps.release.outputs.tag }}`"
-            echo "- SPDX JSON SBOM: generated"
-            echo "- CycloneDX JSON SBOM: generated"
-            echo "- GitHub dependency snapshot: skipped unless dependency graph is enabled"
-            echo "- Tracked-source SHA-256 manifest: generated"
-            echo "- Declared dependency inventory: generated"
-          } >> "$GITHUB_STEP_SUMMARY"
