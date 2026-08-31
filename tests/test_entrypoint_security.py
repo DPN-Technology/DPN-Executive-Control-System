@@ -72,6 +72,17 @@ class EntrypointSecurityTests(unittest.TestCase):
         main_source = source[main_pos:]
         self.assertIn('secure_start.validate_security_env()', main_source)
 
+    def test_secure_runtime_owns_full_health_namespace(self):
+        source = (ROOT / 'server_secure.py').read_text(encoding='utf-8')
+        health_pos = source.find("if path.startswith('/api/health'):")
+        self.assertGreaterEqual(health_pos, 0)
+        fallback_pos = source.find('return super().route_get()', health_pos)
+        self.assertGreater(fallback_pos, health_pos)
+        health_block = source[health_pos:fallback_pos]
+        self.assertIn("if path != '/api/health':", health_block)
+        self.assertNotIn('DB_PATH', health_block)
+        self.assertNotIn('MASTER_KEY_FILE', health_block)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,4 +1,5 @@
 import os
+from urllib.parse import unquote
 
 
 def email_access_allowed(user, message):
@@ -15,11 +16,24 @@ def email_access_allowed(user, message):
     return email in {sender, recipient}
 
 
+def _decode_path(value, rounds=3):
+    """Decode URL-style path escaping enough to expose nested traversal attempts."""
+    decoded = os.fspath(value)
+    if not isinstance(decoded, str):
+        return decoded
+    for _ in range(rounds):
+        next_value = unquote(decoded)
+        if next_value == decoded:
+            break
+        decoded = next_value
+    return decoded
+
+
 def path_within_root(root, candidate):
-    """Return True only when the resolved candidate is root or a descendant of root."""
+    """Return True only when a decoded/resolved candidate is root or its descendant."""
     try:
         root_real = os.path.realpath(os.fspath(root))
-        candidate_real = os.path.realpath(os.fspath(candidate))
+        candidate_real = os.path.realpath(_decode_path(candidate))
         return os.path.commonpath([root_real, candidate_real]) == root_real
     except (TypeError, ValueError, OSError):
         return False

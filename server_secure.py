@@ -88,7 +88,11 @@ class SecureHandler(legacy.Handler):
     def route_get(self):
         path = urlparse(self.path).path
 
-        if path == '/api/health':
+        # Own the entire health namespace so health-like paths cannot fall
+        # through to the legacy handler that historically exposed DB_PATH.
+        if path.startswith('/api/health'):
+            if path != '/api/health':
+                return self.send_json({'error': 'Not found'}, 404)
             return self.send_json({
                 'ok': True,
                 'version': '18.42',

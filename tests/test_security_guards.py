@@ -47,6 +47,21 @@ class StaticPathContainmentTests(unittest.TestCase):
             os.mkdir(os.path.dirname(sibling))
             self.assertFalse(path_within_root(root, sibling))
 
+    def test_absolute_path_is_rejected(self):
+        with tempfile.TemporaryDirectory() as root:
+            with tempfile.TemporaryDirectory() as outside:
+                self.assertFalse(path_within_root(root, os.path.join(outside, 'secret.txt')))
+
+    def test_percent_encoded_parent_traversal_is_rejected(self):
+        with tempfile.TemporaryDirectory() as root:
+            encoded = os.path.join(root, '%2e%2e', 'secret.txt')
+            self.assertFalse(path_within_root(root, encoded))
+
+    def test_double_encoded_parent_traversal_is_rejected(self):
+        with tempfile.TemporaryDirectory() as root:
+            encoded = os.path.join(root, '%252e%252e', 'secret.txt')
+            self.assertFalse(path_within_root(root, encoded))
+
 
 if __name__ == '__main__':
     unittest.main()
