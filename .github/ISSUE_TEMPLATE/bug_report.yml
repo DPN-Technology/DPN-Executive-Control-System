@@ -1,0 +1,57 @@
+name: Bug report
+description: Report a reproducible ECS defect or regression.
+title: "[Bug] "
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Component
+      options:
+        - Command Center
+        - Servers / Systems
+        - Monitoring Agent
+        - Server Control / Commands
+        - RFID / Doors
+        - CCTV
+        - Alerts
+        - Audit
+        - Company Email
+        - Company Documents
+        - Inventory
+        - Integrations / WatchTower
+        - Login / Users / Permissions
+        - Encryption / Backup
+        - Deployment
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ECS version
+      placeholder: "v18.42"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs/screenshots
+      description: Remove credentials, keys, private network data, employee/email data, and physical-security details first.
