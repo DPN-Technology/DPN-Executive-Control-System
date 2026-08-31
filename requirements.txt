@@ -1,1 +1,4 @@
-# No required external Python packages for the core app.\n# Python 3.10+ recommended. Uses built-in sqlite3 + http.server.\n\npsutil>=7.2.2,<8\n
+# No required external Python packages for the core app.
+# Python 3.10+ recommended. Uses built-in sqlite3 + http.server.
+
+psutil>=7.2.2,<8
