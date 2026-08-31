@@ -13,19 +13,21 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
 
       - name: Reject tracked runtime secrets and data
         shell: bash
         run: |
-          sensitive="$(git ls-files | grep -Ei '(^|/)\.env$|(^|/)(vault|master)[^/]*\.key$|(^|/)FIRST_RUN_LOGIN\.txt$|(^|/)data/.*\.(sqlite|sqlite3|db|enc)$|(^|/)backups/' || true)"
+          sensitive="$(git ls-files | grep -Ei '(^|/)\.env$|(^|/)(vault|master)[^/]*\.key$|(^|/)FIRST_RUN_LOGIN\.txt$|(^|/)data/.*\.(sqlite|sqlite3|db|enc)$|(^|/)backups/|(^|/)runtime_logs/|(^|/)install_logs/' || true)"
           if [ -n "$sensitive" ]; then
             echo "Sensitive/runtime files must not be tracked:"
             echo "$sensitive"
             exit 1
           fi
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: "3.11"
           cache: pip
@@ -42,6 +44,13 @@ jobs:
       - name: Run ECS security regression tests
         run: python -m unittest discover -s tests -p "test_*.py" -v
 
+      - name: Verify insecure entrypoints stay retired
+        shell: bash
+        run: |
+          grep -Fq "Direct server.py startup is disabled" server.py
+          grep -Fq "DPN_LEGACY_BACKEND_RETIRED = True" backend/main.py
+          grep -Fq "Legacy FastAPI backend is retired" backend/main.py
+
       - name: Smoke test psutil monitoring compatibility
         shell: bash
         run: |
@@ -55,7 +64,7 @@ jobs:
           print("psutil", psutil.__version__, "metrics", cpu, ram, disk)
           PY
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: "22"
 
