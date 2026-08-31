@@ -15,6 +15,9 @@ class EntrypointSecurityTests(unittest.TestCase):
         marker = 'DPN_LEGACY_BACKEND_RETIRED = True'
         self.assertIn(marker, source)
         self.assertIn('Legacy FastAPI backend is retired', source)
+        self.assertNotIn('hashlib.sha256', source)
+        self.assertNotIn("allow_origins=['*']", source)
+        self.assertNotIn("password:str='changeme'", source)
 
     def test_secure_runtime_has_email_ownership_boundary(self):
         source = (ROOT / 'server_secure.py').read_text(encoding='utf-8')
@@ -23,9 +26,36 @@ class EntrypointSecurityTests(unittest.TestCase):
     def test_secure_start_requires_explicit_boot_and_agent_secrets(self):
         source = (ROOT / 'secure_start.py').read_text(encoding='utf-8')
         self.assertIn("effective.get('DPN_CEO_BOOT_CODE', '')", source)
+        self.assertIn("effective.get('DPN_COO_BOOT_CODE', '')", source)
         self.assertIn("effective.get('DPN_AGENT_API_KEY', '')", source)
         self.assertNotIn("effective.get('DPN_CEO_BOOT_CODE', 'admin')", source)
         self.assertNotIn("effective.get('DPN_AGENT_API_KEY', 'DPN-AGENT-CHANGE-ME')", source)
+
+    def test_primary_runtime_has_no_repository_known_security_fallbacks(self):
+        source = (ROOT / 'server.py').read_text(encoding='utf-8')
+        self.assertIn("CEO_BOOT_CODE = os.environ['DPN_CEO_BOOT_CODE']", source)
+        self.assertIn("AGENT_API_KEY=os.environ['DPN_AGENT_API_KEY']", source)
+        self.assertNotIn("DPN_CEO_BOOT_CODE', 'admin", source)
+        self.assertNotIn('DPN-AGENT-CHANGE-ME', source)
+        self.assertNotIn("hash_pw('changeme')", source)
+        self.assertNotIn("hash_pw(data.get('password','changeme'))", source)
+
+    def test_secure_start_is_only_dotenv_security_loader(self):
+        source = (ROOT / 'server.py').read_text(encoding='utf-8')
+        self.assertNotIn('DPN v18.8 ENV FORCE LOADER', source)
+        self.assertNotIn('def _load_local_env', source)
+
+    def test_new_users_require_explicit_strong_password(self):
+        source = (ROOT / 'server.py').read_text(encoding='utf-8')
+        self.assertIn("password=str(data.get('password') or '')", source)
+        self.assertIn('if len(password) < 12', source)
+        self.assertIn('A strong explicit password of at least 12 characters is required', source)
+        self.assertIn('hash_pw(password)', source)
+
+    def test_primary_runtime_uses_password_kdf(self):
+        source = (ROOT / 'server.py').read_text(encoding='utf-8')
+        self.assertIn("hashlib.pbkdf2_hmac('sha256'", source)
+        self.assertIn('pbkdf2_sha256$210000$', source)
 
     def test_server_secure_validates_before_importing_legacy_runtime(self):
         source = (ROOT / 'server_secure.py').read_text(encoding='utf-8')
