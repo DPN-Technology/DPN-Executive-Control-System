@@ -720,7 +720,7 @@ def init_db():
     c.execute("UPDATE users SET clearance='Purple', role='Chief Executive Officer' WHERE is_ceo=1 OR lower(email)='ceo@dpntechnology.com'")
     if not c.execute('SELECT id FROM users WHERE email=?',('coo@dpntechnology.com',)).fetchone():
         c.execute('INSERT INTO users(name,role,clearance,email,extension,rfid,password_hash,status,is_ceo) VALUES(?,?,?,?,?,?,?,?,?)',
-            ('Brian Brosius (bbrosius)','Chief Operations Officer','Red','coo@dpntechnology.com','0117','DPN-RFID-COO-0117',hash_pw('changeme'),'Active',0))
+            ('Brian Brosius (bbrosius)','Chief Operations Officer','Red','coo@dpntechnology.com','0117','DPN-RFID-COO-0117',hash_pw(os.environ['DPN_COO_BOOT_CODE']),'Active',0))
     for s in [('DPN-GW01','192.168.1.1',80,'Internet Gateway','Online','Purple','Gateway'),('DPN-RTR01','192.168.1.2',80,'Core Router','Online','Purple','Router'),('DPN-FW01','192.168.1.3',443,'Security Firewall','Online','Red','Firewall'),('DPN-117','127.0.0.1',80,'Application Server','Needs Components','Purple','Server'),('DPN-118','127.0.0.1',80,'Database Server','Online','Purple','Server'),('DPN-119','127.0.0.1',30120,'FiveM Server','Preparing Config','Purple','Server'),('DPN-120','127.0.0.1',80,'Backup Server','W.I.P.','Red','Server'),('DPN-201','127.0.0.1',80,'Virtualization Host','W.I.P.','Red','Server'),('DPN-301','127.0.0.1',80,'Storage Server','W.I.P.','Purple','Server')]:
         c.execute('INSERT OR IGNORE INTO servers(name,host,port,role,status,last_check,clearance_required,system_type) VALUES(?,?,?,?,?,?,?,?)',(*s[:5],now(),s[5],s[6]))
     # Backfill existing DPN assets with system types for upgraded installs.
