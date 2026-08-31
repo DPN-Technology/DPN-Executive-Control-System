@@ -1,3 +1,1 @@
-# No external Python packages required for v4 dependency-free server.
-
-psutil>=5.9.0
+# No external Python packages required for v4 dependency-free server.\n\npsutil>=7.2.2,<8\n
