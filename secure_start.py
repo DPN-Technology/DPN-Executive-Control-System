@@ -12,7 +12,13 @@ KNOWN_WEAK = {
 }
 
 
-def _read_dotenv(path=ENV_FILE):
+def _read_dotenv(path=None):
+    """Read the current authoritative dotenv path at call time.
+
+    Resolving ENV_FILE inside the function avoids binding a stale path into a
+    default argument and keeps tests/deployment overrides deterministic.
+    """
+    path = ENV_FILE if path is None else Path(path)
     values = {}
     if not path.exists():
         return values
