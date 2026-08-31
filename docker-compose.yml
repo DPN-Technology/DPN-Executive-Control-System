@@ -7,5 +7,12 @@ services:
     ports:
       - "8080:8080"
     environment:
-      DPN_CEO_BOOT_CODE: admin
-    command: bash -lc "pip install -r backend/requirements.txt && uvicorn backend.main:app --host 0.0.0.0 --port 8080"
+      HOST: 0.0.0.0
+      PORT: 8080
+      DPN_DATA_DIR: /app/data
+      DPN_DB: /app/data/dpn_control.db
+      DPN_BACKUP_DIR: /app/data/backups
+      DPN_SECURITY_DIR: /app/data/security
+      DPN_CEO_BOOT_CODE: ${DPN_CEO_BOOT_CODE:?Set DPN_CEO_BOOT_CODE in .env before starting ECS}
+      DPN_AGENT_API_KEY: ${DPN_AGENT_API_KEY:?Set DPN_AGENT_API_KEY in .env before starting ECS}
+    command: python -B secure_start.py
