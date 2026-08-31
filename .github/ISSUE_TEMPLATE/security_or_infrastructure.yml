@@ -1,0 +1,36 @@
+name: Security or infrastructure issue
+description: Report a non-sensitive ECS security, deployment, network, agent, RFID, or CCTV issue.
+title: "[Security/Infrastructure] "
+body:
+  - type: markdown
+    attributes:
+      value: "Do not post credentials, keys, exploit payloads, private network details, door-access data, or CCTV credentials. Follow SECURITY.md for sensitive reporting."
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Authentication / Authorization
+        - Encryption / Keys
+        - Agent Authentication
+        - Network / Isolation
+        - RFID / Door
+        - CCTV
+        - Backup / Recovery
+        - Deployment
+        - Integration / Webhook
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Sanitized summary
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Operational impact
+    validations:
+      required: true
