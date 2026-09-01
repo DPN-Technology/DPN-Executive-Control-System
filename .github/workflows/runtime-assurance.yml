@@ -1,0 +1,81 @@
+name: Runtime & Recovery Assurance
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/runtime-assurance.yml"
+      - ".github/scripts/runtime_assurance.py"
+      - "secure_start.py"
+      - "server_secure.py"
+      - "server.py"
+      - "security_guards.py"
+      - "tests/**"
+      - "requirements.txt"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/runtime-assurance.yml"
+      - ".github/scripts/runtime_assurance.py"
+      - "secure_start.py"
+      - "server_secure.py"
+      - "server.py"
+      - "security_guards.py"
+      - "tests/**"
+      - "requirements.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-assurance-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  runtime-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install ECS dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Run security regression suite
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Run live startup, auth, restart, corruption, and recovery assurance
+        run: python .github/scripts/runtime_assurance.py
+
+      - name: Reject leaked ECS runtime state
+        shell: bash
+        run: |
+          leaked="$(git status --porcelain --untracked-files=all | grep -Ei '(^| )(data|backups|runtime_logs|install_logs)/|(^| )\.env$' || true)"
+          test -z "$leaked" || { echo "::error::Runtime assurance leaked ECS private/runtime state"; echo "$leaked"; exit 1; }
+
+      - name: Phase 3 summary
+        run: |
+          {
+            echo "## DPN ECS Phase 3 runtime & recovery assurance"
+            echo ""
+            echo "- hardened secure_start.py entrypoint: passed"
+            echo "- weak privileged bootstrap rejection: passed"
+            echo "- live health/readiness: passed"
+            echo "- unauthenticated protected-route boundary: passed"
+            echo "- invalid and valid CEO login behavior: passed"
+            echo "- database integrity check: passed"
+            echo "- graceful shutdown and same-state restart: passed"
+            echo "- corrupted SQLite state fails closed: passed"
+            echo "- restored-state recovery restart: passed"
+            echo "- runtime-state leak check: passed"
+          } >> "$GITHUB_STEP_SUMMARY"
