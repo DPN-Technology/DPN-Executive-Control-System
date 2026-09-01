@@ -6,24 +6,75 @@ on:
     paths:
       - ".github/workflows/supply-chain.yml"
       - ".github/scripts/generate_supply_chain.py"
+      - ".github/scripts/generate_release_provenance.py"
+      - ".github/scripts/verify_release_integrity.py"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/supply-chain.yml"
+      - ".github/scripts/generate_supply_chain.py"
+      - ".github/scripts/generate_release_provenance.py"
+      - ".github/scripts/verify_release_integrity.py"
   release:
     types: [published]
   workflow_dispatch:
 
 permissions:
-  actions: read
   contents: read
 
 concurrency:
-  group: supply-chain-${{ github.repository }}
+  group: supply-chain-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  validate:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Resolve validation identity
+        run: echo "DPN_VERSION=commit-${GITHUB_SHA}" >> "$GITHUB_ENV"
+      - name: Generate source hashes and dependency inventory
+        run: python .github/scripts/generate_supply_chain.py
+      - name: Generate validation SPDX SBOM
+        uses: anchore/sbom-action@3ad7283483fc7af8ff2b4ea19663c2d5ca935e26 # v0.24.2
+        with:
+          path: .
+          format: spdx-json
+          output-file: SBOM.spdx.json
+          artifact-name: validation-sbom-spdx
+          dependency-snapshot: false
+          upload-release-assets: false
+          syft-version: v1.51.0
+      - name: Generate validation CycloneDX SBOM
+        uses: anchore/sbom-action@3ad7283483fc7af8ff2b4ea19663c2d5ca935e26 # v0.24.2
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: SBOM.cyclonedx.json
+          artifact-name: validation-sbom-cyclonedx
+          dependency-snapshot: false
+          upload-release-assets: false
+          syft-version: v1.51.0
+      - name: Create validation manifest
+        run: |
+          printf 'Repository: %s\nValidation identity: %s\nValidation commit: %s\nSyft: v1.51.0\n' "$GITHUB_REPOSITORY" "$DPN_VERSION" "$(git rev-parse HEAD)" > SBOM_MANIFEST.txt
+      - name: Generate provenance and release-record checksums
+        run: python .github/scripts/generate_release_provenance.py
+      - name: Verify release integrity
+        run: python .github/scripts/verify_release_integrity.py
+
   inventory:
+    if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
     permissions:
       actions: read
       contents: write
-    runs-on: ubuntu-latest
     steps:
       - name: Resolve release tag
         id: release
@@ -32,35 +83,31 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT_TAG: ${{ github.event.release.tag_name }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "release" ] && [ -n "$EVENT_TAG" ]; then
-            tag="$EVENT_TAG"
-          else
-            tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
-          fi
+          if [ "$GITHUB_EVENT_NAME" = "release" ] && [ -n "$EVENT_TAG" ]; then tag="$EVENT_TAG"; else tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"; fi
           [[ "$tag" =~ ^v[0-9]+([.][0-9]+){0,2}([-.][A-Za-z0-9.-]+)?$ ]] || { echo "::error::Invalid release tag"; exit 1; }
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "DPN_VERSION=$tag" >> "$GITHUB_ENV"
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           persist-credentials: false
-
-      - name: Preserve DPN inventory generator
-        run: cp .github/scripts/generate_supply_chain.py /tmp/dpn_generate_supply_chain.py
-
+      - name: Preserve release-integrity tooling
+        run: |
+          cp .github/scripts/generate_supply_chain.py /tmp/dpn_generate_supply_chain.py
+          cp .github/scripts/generate_release_provenance.py /tmp/dpn_generate_release_provenance.py
+          cp .github/scripts/verify_release_integrity.py /tmp/dpn_verify_release_integrity.py
       - name: Checkout exact release source
-        shell: bash
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
           git fetch --tags --force
-          git checkout --detach "${{ steps.release.outputs.tag }}"
-          echo "Release source commit: $(git rev-parse HEAD)"
-
-      - name: Generate DPN source hashes and dependency inventory
+          git checkout --detach "$RELEASE_TAG"
+          test "$(git rev-parse HEAD)" = "$(git rev-list -n 1 "$RELEASE_TAG")"
+      - name: Generate source hashes and dependency inventory
         run: python /tmp/dpn_generate_supply_chain.py
-
       - name: Generate SPDX SBOM
-        uses: anchore/sbom-action@3ad7283483fc7af8ff2b4ea19663c2d5ca935e26
+        uses: anchore/sbom-action@3ad7283483fc7af8ff2b4ea19663c2d5ca935e26 # v0.24.2
         with:
           path: .
           format: spdx-json
@@ -69,9 +116,8 @@ jobs:
           dependency-snapshot: false
           upload-release-assets: false
           syft-version: v1.51.0
-
       - name: Generate CycloneDX SBOM
-        uses: anchore/sbom-action@3ad7283483fc7af8ff2b4ea19663c2d5ca935e26
+        uses: anchore/sbom-action@3ad7283483fc7af8ff2b4ea19663c2d5ca935e26 # v0.24.2
         with:
           path: .
           format: cyclonedx-json
@@ -80,25 +126,21 @@ jobs:
           dependency-snapshot: false
           upload-release-assets: false
           syft-version: v1.51.0
-
       - name: Create SBOM verification manifest
-        shell: bash
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
           sha256sum SBOM.spdx.json SBOM.cyclonedx.json > SBOM_SHA256SUMS.txt
-          printf 'Repository: %s\nRelease tag: %s\nRelease commit: %s\nSyft: v1.51.0\nGenerated UTC: %s\n' "$GITHUB_REPOSITORY" "${{ steps.release.outputs.tag }}" "$(git rev-parse HEAD)" "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" > SBOM_MANIFEST.txt
-
-      - name: Verify target release exists
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ steps.release.outputs.tag }}
-        run: gh release view "$RELEASE_TAG" >/dev/null
-
-      - name: Replace supply-chain records on release
-        shell: bash
+          printf 'Repository: %s\nRelease tag: %s\nRelease commit: %s\nSyft: v1.51.0\nGenerated UTC: %s\n' "$GITHUB_REPOSITORY" "$RELEASE_TAG" "$(git rev-parse HEAD)" "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" > SBOM_MANIFEST.txt
+      - name: Generate provenance and complete SHA-256 manifest
+        run: python /tmp/dpn_generate_release_provenance.py
+      - name: Verify release integrity
+        run: python /tmp/dpn_verify_release_integrity.py
+      - name: Replace release integrity records
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
-          assets=(SBOM.spdx.json SBOM.cyclonedx.json SBOM_SHA256SUMS.txt SBOM_MANIFEST.txt SOURCE_SHA256SUMS.txt DEPENDENCY_INVENTORY.txt)
+          assets=(SBOM.spdx.json SBOM.cyclonedx.json SBOM_SHA256SUMS.txt SBOM_MANIFEST.txt SOURCE_SHA256SUMS.txt DEPENDENCY_INVENTORY.txt RELEASE_PROVENANCE.json RELEASE_SHA256SUMS.txt)
           for asset in "${assets[@]}"; do gh release delete-asset "$RELEASE_TAG" "$asset" -y >/dev/null 2>&1 || true; done
           gh release upload "$RELEASE_TAG" "${assets[@]}"
