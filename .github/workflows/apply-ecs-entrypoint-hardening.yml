@@ -11,15 +11,17 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   harden:
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          persist-credentials: true
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: "3.11"
@@ -37,7 +39,10 @@ jobs:
           ! grep -Fq "hashlib.sha256" backend/main.py
       - name: Commit ECS hardening
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           git config user.name "DPN Security Automation"
           git config user.email "112266230+directordiesel@users.noreply.github.com"
           git add server.py backend/main.py
@@ -46,5 +51,6 @@ jobs:
             exit 0
           fi
           git commit -m "Remove ECS weak bootstrap and legacy backend code"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+          authenticated_remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git pull --rebase "$authenticated_remote" "${GITHUB_REF_NAME}"
+          git push "$authenticated_remote" "HEAD:${GITHUB_REF_NAME}"
