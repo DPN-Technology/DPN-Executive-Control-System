@@ -76,6 +76,20 @@ jobs:
 
           print(f"Validated immutable action references and checkout credential isolation across {len(workflows)} workflows")
 
+      - name: Enforce manual main-only release publishing
+        shell: python
+        run: |
+          from pathlib import Path
+
+          release = Path(".github/workflows/release.yml").read_text(encoding="utf-8")
+          if "\n  push:" in release:
+              raise SystemExit("Release workflow must not publish from push-triggered mutable branches")
+          if "workflow_dispatch:" not in release:
+              raise SystemExit("Release workflow must retain an explicit manual dispatch trigger")
+          if "if: github.ref == 'refs/heads/main'" not in release:
+              raise SystemExit("Release job must be restricted to refs/heads/main")
+          print("Validated manual main-only release publishing policy")
+
       - name: Reject tracked runtime secrets and state
         shell: bash
         run: |
