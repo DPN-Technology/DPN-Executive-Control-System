@@ -1,3 +1,16 @@
+<!-- DPN-REPO-HERO:START -->
+<p align="center">
+  <img src=".github/readme-hero.svg" alt="DPN Executive Control System" width="100%">
+</p>
+
+<p align="center">
+  <img alt="DPN Technology" src="https://img.shields.io/badge/DPN-Technology-111111?style=flat-square&logo=github">
+  <img alt="Development" src="https://img.shields.io/badge/Development-Active-F0193C?style=flat-square">
+  <img alt="Organization" src="https://img.shields.io/badge/Organization-DPN--Technology-F0193C?style=flat-square">
+</p>
+
+<!-- DPN-REPO-HERO:END -->
+
 <p align="center"><img src="frontend/assets/dpn-technology-logo.png" alt="DPN Executive Control System" width="220"></p>
 <h1 align="center">DPN Executive Control System</h1>
 
@@ -8,8 +21,8 @@
   <img alt="Status" src="https://img.shields.io/badge/Status-Active%20Development-16a34a?style=for-the-badge">
   <img alt="Repository" src="https://img.shields.io/badge/Repository-Private-111827?style=for-the-badge">
   <img alt="Publisher" src="https://img.shields.io/badge/Publisher-DPN%20Technology-6d28d9?style=for-the-badge">
-    <a href="https://github.com/directordiesel/DPN-Executive-Control-System/actions/workflows/ci.yml"><img alt="CI Passing" src="https://img.shields.io/badge/CI-PASSING-16a34a?style=for-the-badge"></a>
-  <a href="https://github.com/directordiesel/DPN-Executive-Control-System/releases/tag/v18.42"><img alt="Latest Release v18.42" src="https://img.shields.io/badge/Latest%20Release-v18.42-2563eb?style=for-the-badge"></a>
+    <a href="https://github.com/DPN-Technology/DPN-Executive-Control-System/actions/workflows/ci.yml"><img alt="CI Passing" src="https://img.shields.io/badge/CI-PASSING-16a34a?style=for-the-badge"></a>
+  <a href="https://github.com/DPN-Technology/DPN-Executive-Control-System/releases/tag/v18.42"><img alt="Latest Release v18.42" src="https://img.shields.io/badge/Latest%20Release-v18.42-2563eb?style=for-the-badge"></a>
 </p>
 
 > **Release:** v18.42  
@@ -24,11 +37,11 @@ The current verified release is **v18.42**.
 
 | Release Resource | Link |
 | --- | --- |
-| GitHub Release | [DPN Executive Control System v18.42](https://github.com/directordiesel/DPN-Executive-Control-System/releases/tag/v18.42) |
-| Source archive | [`DPN-ECS-v18.42-source.zip`](https://github.com/directordiesel/DPN-Executive-Control-System/releases/download/v18.42/DPN-ECS-v18.42-source.zip) |
-| SHA-256 checksums | [`SHA256SUMS.txt`](https://github.com/directordiesel/DPN-Executive-Control-System/releases/download/v18.42/SHA256SUMS.txt) |
-| Release manifest | [`RELEASE_MANIFEST.txt`](https://github.com/directordiesel/DPN-Executive-Control-System/releases/download/v18.42/RELEASE_MANIFEST.txt) |
-| Stable release branch | [`release/v18.42`](https://github.com/directordiesel/DPN-Executive-Control-System/tree/release/v18.42) |
+| GitHub Release | [DPN Executive Control System v18.42](https://github.com/DPN-Technology/DPN-Executive-Control-System/releases/tag/v18.42) |
+| Source archive | [`DPN-ECS-v18.42-source.zip`](https://github.com/DPN-Technology/DPN-Executive-Control-System/releases/download/v18.42/DPN-ECS-v18.42-source.zip) |
+| SHA-256 checksums | [`SHA256SUMS.txt`](https://github.com/DPN-Technology/DPN-Executive-Control-System/releases/download/v18.42/SHA256SUMS.txt) |
+| Release manifest | [`RELEASE_MANIFEST.txt`](https://github.com/DPN-Technology/DPN-Executive-Control-System/releases/download/v18.42/RELEASE_MANIFEST.txt) |
+| Stable release branch | [`release/v18.42`](https://github.com/DPN-Technology/DPN-Executive-Control-System/tree/release/v18.42) |
 
 > Release artifacts are generated from the verified release commit by the repository's controlled GitHub Actions release pipeline.
 
