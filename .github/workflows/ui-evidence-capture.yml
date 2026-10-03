@@ -28,12 +28,16 @@ jobs:
         shell: bash
         run: |
           BOOT=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
+          COO=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
           AGENT=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
           MASTER=$(python -c 'import secrets; print(secrets.token_urlsafe(64))')
           echo "::add-mask::$BOOT"
+          echo "::add-mask::$COO"
           echo "::add-mask::$AGENT"
           echo "::add-mask::$MASTER"
           echo "DPN_CEO_BOOT_CODE=$BOOT" >> "$GITHUB_ENV"
+          echo "CAPTURE_CEO_PASSWORD=$BOOT" >> "$GITHUB_ENV"
+          echo "DPN_COO_BOOT_CODE=$COO" >> "$GITHUB_ENV"
           echo "DPN_AGENT_API_KEY=$AGENT" >> "$GITHUB_ENV"
           echo "DPN_MASTER_KEY=$MASTER" >> "$GITHUB_ENV"
       - name: Install ECS dependencies
