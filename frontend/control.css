@@ -171,3 +171,25 @@ button.purple,.purple{background:#6d28d9!important;border-color:#8b5cf6!importan
 
 /* ===== DPN v18.19 RFID Command Center + Fast Audit/Integrations ===== */
 .rfidCommandGrid1819{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.rfidDoorTile1819{border:1px solid rgba(255,0,0,.22);border-radius:14px;padding:12px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 18px rgba(160,0,0,.08)}.smallTable1819{max-height:300px;overflow:auto}.smallTable1819 table,.auditTable1819 table{width:100%;border-collapse:collapse}.auditTable1819{max-height:70vh;overflow:auto}.auditTop1819{margin-bottom:12px}.muted{opacity:.72}.tableWrap{overflow:auto}@media(max-width:1100px){.rfidCommandGrid1819{grid-template-columns:1fr}}
+
+/* ==========================================================================
+   DPN VISUAL FABRIC v1 — EXECUTIVE COMMAND SURFACE
+   ========================================================================== */
+:root{--vf-red:#f0193c;--vf-rgb:240,25,60;--vf-glow:0 0 24px rgba(var(--vf-rgb),.15),0 0 70px rgba(var(--vf-rgb),.06)}
+body::before{
+ content:"";position:fixed;inset:0;z-index:9990;pointer-events:none;
+ background:repeating-linear-gradient(180deg,rgba(255,255,255,.014) 0 1px,transparent 1px 4px),
+ linear-gradient(124deg,transparent 0 68%,rgba(var(--vf-rgb),.05) 68.1%,transparent 68.4%);
+ mix-blend-mode:screen
+}
+body::after{
+ content:"DPN ECS // EXECUTIVE COMMAND FABRIC";position:fixed;right:18px;bottom:10px;z-index:9991;pointer-events:none;
+ color:rgba(var(--vf-rgb),.20);font:800 8px Consolas,monospace;letter-spacing:.18em
+}
+aside{box-shadow:18px 0 50px rgba(0,0,0,.26),inset -1px 0 rgba(var(--vf-rgb),.12)}
+.socHeader{box-shadow:0 12px 36px rgba(0,0,0,.24)}
+.card,.panel,.kpi,.tile,.loginCard,.sysInd{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease,filter .18s ease}
+.card:hover,.panel:hover,.kpi:hover,.tile:hover{border-color:rgba(var(--vf-rgb),.42)!important;box-shadow:0 16px 42px rgba(0,0,0,.34),var(--vf-glow)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid rgba(var(--vf-rgb),.88)!important;outline-offset:2px!important}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:rgba(var(--vf-rgb),.52);border-radius:999px}::-webkit-scrollbar-track{background:rgba(255,255,255,.03)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
