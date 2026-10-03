@@ -193,3 +193,17 @@ aside{box-shadow:18px 0 50px rgba(0,0,0,.26),inset -1px 0 rgba(var(--vf-rgb),.12
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid rgba(var(--vf-rgb),.88)!important;outline-offset:2px!important}
 ::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:rgba(var(--vf-rgb),.52);border-radius:999px}::-webkit-scrollbar-track{background:rgba(255,255,255,.03)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* ==========================================================================
+   DPN VISUAL FABRIC PHASE 2 — ECS / EXECUTIVE FABRIC
+   ========================================================================== */
+.ecsFabricStrip{min-height:42px;display:grid;grid-template-columns:repeat(3,minmax(150px,1fr)) 95px;gap:7px;align-items:center;padding:6px 12px;border-bottom:1px solid rgba(240,25,60,.18);background:linear-gradient(90deg,rgba(42,5,12,.78),rgba(7,7,10,.92),rgba(32,4,10,.76))}
+.ecsFabricStrip>div:not(.ecsScope){min-height:30px;display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:5px 9px;border:1px solid rgba(255,255,255,.055);border-radius:6px;background:rgba(0,0,0,.24)}
+.ecsFabricStrip span{font:800 8px Consolas,monospace;letter-spacing:.12em;color:#777782}.ecsFabricStrip b{font:800 8px Consolas,monospace;color:#eeeeF2}.ecsFabricStrip i{width:6px;height:6px;border-radius:50%;background:#4be38a;box-shadow:0 0 9px #4be38a}
+.ecsScope{position:relative;width:48px;height:48px;margin:auto;border:1px solid rgba(240,25,60,.34);border-radius:50%;background:radial-gradient(circle,rgba(240,25,60,.11),transparent 62%)}
+.ecsScope:before,.ecsScope:after{content:"";position:absolute;background:rgba(240,25,60,.18)}.ecsScope:before{width:1px;top:5px;bottom:5px;left:50%}.ecsScope:after{height:1px;left:5px;right:5px;top:50%}.ecsScope strong{position:absolute;left:50%;top:50%;width:20px;height:1px;background:#f0193c;transform-origin:left;animation:ecsSweep 2.8s linear infinite;box-shadow:0 0 8px #f0193c}.ecsScope em{position:absolute;width:4px;height:4px;border-radius:50%;background:#4be38a;box-shadow:0 0 8px #4be38a}.ecsScope em:first-child{left:13px;top:14px}.ecsScope em:nth-child(2){right:10px;bottom:13px}
+.sysInd{transition:transform .16s ease,box-shadow .16s ease}.sysInd:hover{transform:translateY(-1px);box-shadow:0 0 20px rgba(240,25,60,.08)}
+@keyframes ecsSweep{to{transform:rotate(360deg)}}
+@media(max-width:1250px){.ecsFabricStrip{grid-template-columns:1fr 1fr}.ecsScope{display:none}.ecsFabricStrip>div:nth-child(3){grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.ecsScope strong{animation:none!important}}
