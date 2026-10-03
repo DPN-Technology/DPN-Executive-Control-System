@@ -207,3 +207,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @keyframes ecsSweep{to{transform:rotate(360deg)}}
 @media(max-width:1250px){.ecsFabricStrip{grid-template-columns:1fr 1fr}.ecsScope{display:none}.ecsFabricStrip>div:nth-child(3){grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.ecsScope strong{animation:none!important}}
+
+
+/* ==========================================================================
+   DPN VISUAL FABRIC PHASE 3 — ECS / EXECUTIVE TRANSITIONS
+   ========================================================================== */
+#view>*{animation:ecsViewIn .29s cubic-bezier(.2,.76,.2,1) both}
+aside button{transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease,background .15s ease}
+aside button:hover{transform:translateX(2px)}
+aside button.active,[data-active="true"]{box-shadow:inset 2px 0 #f0193c,0 0 24px rgba(240,25,60,.07)}
+.alert.red,.alert.critical,.severity-red,.clearance-red{animation:ecsCritical 1.9s ease-in-out infinite}
+.clearance-purple{animation:ecsPurple 2.5s ease-in-out infinite}
+#toast:not(:empty){animation:ecsToast .2s ease-out both}
+.loginCard{animation:ecsLoginIn .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes ecsViewIn{from{opacity:0;transform:translateY(7px);filter:blur(1px)}to{opacity:1;transform:none;filter:none}}
+@keyframes ecsCritical{50%{box-shadow:0 0 28px rgba(240,25,60,.14)}}
+@keyframes ecsPurple{50%{box-shadow:0 0 25px rgba(172,91,255,.11)}}
+@keyframes ecsToast{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+@keyframes ecsLoginIn{from{opacity:0;transform:translateY(10px) scale(.992);filter:brightness(.7)}to{opacity:1;transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){#view>*,.alert.red,.alert.critical,.severity-red,.clearance-red,.clearance-purple,#toast:not(:empty),.loginCard{animation:none!important}}
+
