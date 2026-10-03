@@ -23,6 +23,61 @@
 </p>
 <!-- DPN-REPO-SHOWCASE:END -->
 
+<!-- DPN-REPO-DETAILS:START -->
+
+## Product Architecture
+
+```mermaid
+flowchart LR
+  E[Executive Web Console] --> A[Control API]
+  A --> G[Monitoring Agents]
+  A --> S[RFID / Doors / CCTV]
+  A --> V[Encrypted Documents / Vault]
+  A --> I[WatchTower / Webhooks / Integrations]
+  A --> D[(Operational Database & Audit)]
+```
+
+## Feature Matrix
+
+| Area | What this repository covers |
+| --- | --- |
+| **Infrastructure** | Servers, endpoints, monitoring agents and remote commands |
+| **Security** | RFID, doors, CCTV, clearance and emergency controls |
+| **Operations** | Alerts, audit, documents, inventory and command history |
+| **Integration** | WatchTower, webhooks, messaging and external systems |
+
+## Visual Evidence
+
+<table>
+<tr>
+<td align="center"><img src="frontend/assets/reference.png" alt="Interface reference" width="100%"><br><sub>Interface reference</sub></td>
+<td align="center"><img src="frontend/assets/dpn-technology-logo.png" alt="DPN identity" width="100%"><br><sub>DPN identity</sub></td>
+</tr>
+</table>
+
+> Visuals above are repository-native assets or verified project captures already committed within the DPN organization. No synthetic runtime screenshot is presented as a real capture.
+
+## Install & Run
+
+| | |
+| --- | --- |
+| **Primary target** | Windows / Linux |
+| **Fast path** | Use the supplied `run.bat` / `run.sh`; deployment and agent installers are included for managed hosts. |
+| **Setup reference** | [Open setup documentation](README_V15_DEPLOYMENT.md) |
+
+## Security, Architecture & Release
+
+| Resource | Purpose |
+| --- | --- |
+| [Security policy](SECURITY.md) | Vulnerability reporting, protected-data guidance and security expectations |
+| [Architecture](docs/ARCHITECTURE.md) | System boundaries, major components and engineering model |
+| [Release process](RELEASE_PROCESS.md) | How versioned releases are prepared and validated |
+| [GitHub Releases](https://github.com/DPN-Technology/DPN-Executive-Control-System/releases) | Published versions and downloadable release artifacts |
+
+> **Repository presentation rule:** status, release and security claims in this README should stay tied to repository evidence. Visual polish must not imply a capability is production-ready when the underlying project documentation says otherwise.
+
+<!-- DPN-REPO-DETAILS:END -->
+
 <p align="center"><img src="frontend/assets/dpn-technology-logo.png" alt="DPN Executive Control System" width="220"></p>
 <h1 align="center">DPN Executive Control System</h1>
 
