@@ -11,6 +11,18 @@
 
 <!-- DPN-REPO-HERO:END -->
 
+<!-- DPN-REPO-SHOWCASE:START -->
+<p align="center"><img src=".github/repo-showcase.svg" alt="DPN Executive Control System capabilities" width="100%"></p>
+
+<p align="center">
+  <a href="https://github.com/DPN-Technology/DPN-Executive-Control-System/releases"><strong>Releases</strong></a>
+  &nbsp;•&nbsp;
+  <a href="https://github.com/DPN-Technology/DPN-Executive-Control-System/issues"><strong>Issues</strong></a>
+  &nbsp;•&nbsp;
+  <a href="https://github.com/DPN-Technology/DPN-Executive-Control-System/pulls"><strong>Pull Requests</strong></a>
+</p>
+<!-- DPN-REPO-SHOWCASE:END -->
+
 <p align="center"><img src="frontend/assets/dpn-technology-logo.png" alt="DPN Executive Control System" width="220"></p>
 <h1 align="center">DPN Executive Control System</h1>
 
