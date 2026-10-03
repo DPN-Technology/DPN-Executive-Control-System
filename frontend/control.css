@@ -227,3 +227,12 @@ aside button.active,[data-active="true"]{box-shadow:inset 2px 0 #f0193c,0 0 24px
 @keyframes ecsLoginIn{from{opacity:0;transform:translateY(10px) scale(.992);filter:brightness(.7)}to{opacity:1;transform:none;filter:none}}
 @media(prefers-reduced-motion:reduce){#view>*,.alert.red,.alert.critical,.severity-red,.clearance-red,.clearance-purple,#toast:not(:empty),.loginCard{animation:none!important}}
 
+
+/* ==========================================================================
+   DPN VISUAL FABRIC PHASE 4 — ECS / FLAGSHIP EXECUTIVE COMMAND
+   ========================================================================== */
+.ecsCommandDoctrine{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:8px 12px 12px;background:linear-gradient(90deg,rgba(44,4,12,.52),rgba(7,7,10,.92),rgba(28,4,9,.54));border-bottom:1px solid rgba(240,25,60,.14)}
+.ecsCommandDoctrine>div{position:relative;padding:12px 13px;border:1px solid rgba(255,255,255,.055);background:linear-gradient(145deg,rgba(255,255,255,.025),rgba(0,0,0,.18));overflow:hidden}.ecsCommandDoctrine>div::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(transparent,#f0193c,transparent);opacity:.66}
+.ecsCommandDoctrine span{display:block;font:800 7px Consolas,monospace;letter-spacing:.14em;color:#737781}.ecsCommandDoctrine b{display:block;margin:5px 0 4px;font-size:12px;letter-spacing:.08em;color:#f6f6f8}.ecsCommandDoctrine small{font-size:8px;color:#7b7f89;line-height:1.4}
+#view{position:relative}#view::before{content:"EXECUTIVE OPERATIONS SURFACE";display:block;margin:10px 0 8px;font:800 8px Consolas,monospace;letter-spacing:.16em;color:#5e626c}
+@media(max-width:900px){.ecsCommandDoctrine{grid-template-columns:1fr 1fr}}@media(max-width:560px){.ecsCommandDoctrine{grid-template-columns:1fr}}
