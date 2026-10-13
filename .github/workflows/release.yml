@@ -77,7 +77,7 @@ jobs:
           python -m compileall -q backend agents tests server.py server_secure.py secure_start.py security_guards.py db_backup.py db_restore.py clear_agent_resource_warnings.py clear_duplicate_active_alerts.py generate_master_key.py rotate_master_key_v18.py
           python -m unittest discover -s tests -p "test_*.py" -v
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: "22"
 
