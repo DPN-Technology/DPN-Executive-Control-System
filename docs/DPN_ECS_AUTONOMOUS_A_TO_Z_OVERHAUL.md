@@ -857,7 +857,7 @@ Look for meaningful improvements beyond this document, but do not add unnecessar
 
 Continue until the addressable work is complete and the final release-readiness gate has been evaluated with evidence.
 
-**Tell the user clearly when PR #<PR_NUMBER> is genuinely MERGE READY. Do not merge it. The user makes the final merge decision.**
+**Tell the user clearly when PR #25 is genuinely MERGE READY. Do not merge it. The user makes the final merge decision.**
 
 DPN TECHNOLOGY  
 “We Develop what doesn't exist. We Pioneer what comes next. We Navigate the future.”  
